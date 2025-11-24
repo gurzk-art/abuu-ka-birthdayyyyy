@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Birthday — Abbhinav</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,500&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --soft-blue:#BEE7FF;
+      --lavender:#E8D7FF;
+      --peach:#FFD8E0;
+      --bg:linear-gradient(180deg,#E9F9FF 0%, #F3F0FF 100%);
+      --card:#ffffffee;
+      --muted:#5b6b78;
+      --accent:#3f8efc;
+      --radius:16px;
+      --shadow: 0 18px 50px rgba(8,20,40,0.08);
+      --max-width:1200px;
+      --anim:300ms;
+      --green: #4CAF50;
+      --red: #E03E3E;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;background:var(--bg);color:#052033}
+
+    /* container */
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:12px}
+    .card{width:100%;max-width:var(--max-width);background:var(--card);border-radius:16px;padding:20px;box-shadow:var(--shadow);overflow:hidden}
+    .view{width:100%;display:block}
+    .view > .section, .poster-wrap, .login-center, .menu{width:100%;max-width:1100px;margin:0 auto}
+
+    /* LOGIN */
+    .login-center{display:flex;flex-direction:column;align-items:center;gap:18px;padding:18px}
+    .login-title{font-family:'Playfair Display', serif;font-size:30px;margin:0;color:#2f2940;letter-spacing:0.6px}
+    .login-sub{color:var(--muted);font-size:15px;margin:0}
+    .date-wrap{margin-top:6px}
+    input[type=date]{appearance:none;border:1px solid rgba(5,25,45,0.06);padding:12px 14px;border-radius:12px;background:linear-gradient(180deg,white,#fbfdff);font-size:15px;width:320px;max-width:92%;box-shadow:0 8px 20px rgba(63,142,252,0.06);transition:0.25s}
+    input[type=date]:focus{transform:translateY(-4px);box-shadow:0 20px 40px rgba(63,142,252,0.12);outline:none}
+
+    .btn{background:linear-gradient(90deg,var(--accent),#6aa8ff);color:white;border:none;padding:10px 18px;border-radius:12px;font-weight:700;cursor:pointer;font-size:15px;transition:0.2s}
+    .btn:active{transform:scale(.98)}
+
+    .error{color:#b74f4f;font-size:14px;min-height:18px;margin-top:6px;opacity:0;transition:0.2s}
+    .error.show{opacity:1}
+
+    /* POSTER: image element to avoid cropping (object-fit:contain) */
+    .poster-wrap{display:flex;flex-direction:column;align-items:center;gap:18px;animation:fadeIn .28s ease;padding:12px}
+    .photo-frame{
+      width:100%;
+      max-width:840px;
+      aspect-ratio: 1/1;
+      border-radius:20px;
+      background:linear-gradient(180deg,#fff,#fbfdff);
+      box-shadow:0 30px 60px rgba(21,40,80,0.08);
+      border:8px solid rgba(255,255,255,0.7);
+      transition:transform .35s cubic-bezier(.2,.9,.2,1);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+    .photo-frame img{
+      width:100%;
+      height:100%;
+      object-fit:contain; /* prevents cropping, preserves full image inside the square frame */
+      display:block;
+    }
+    .photo-frame.pop{transform:scale(1.02)}
+
+    /* Menu */
+    .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;padding:12px;animation:fadeIn var(--anim) both}
+    .card-opt{background:linear-gradient(180deg,#ffffff,#fbfcff);border-radius:14px;padding:18px;text-align:center;cursor:pointer;box-shadow:0 12px 30px rgba(6,22,50,0.06);transition:transform .25s,box-shadow .25s;border:1px solid rgba(10,30,60,0.03)}
+    .card-opt:hover{transform:translateY(-8px);box-shadow:0 30px 60px rgba(6,22,50,0.09)}
+
+    /* friends */
+    .friends-list{display:flex;flex-direction:column;gap:14px}
+    .friend-row{display:flex;gap:16px;align-items:flex-start;width:100%;cursor:pointer;padding:12px;border-radius:12px;transition:background .18s}
+    .friend-row:hover{background:rgba(11,20,30,0.02)}
+    .friend-avatar{width:120px;height:120px;border-radius:12px;background:#f4fbff;background-size:cover;background-position:center;flex:0 0 120px}
+    .friend-body{flex:1}
+    .friend-name{font-weight:700;color:#2f2940}
+    .friend-msg{color:var(--muted);margin-top:6px;white-space:pre-wrap}
+
+    /* memory carousel */
+    .mem-wrap{width:100%;max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:12px}
+    .mem-arrow{width:44px;height:44px;border-radius:10px;border:1px solid rgba(5,25,45,0.06);display:flex;align-items:center;justify-content:center;cursor:pointer;background:white;box-shadow:0 8px 20px rgba(6,22,50,0.04)}
+    .mem-player{flex:1;border-radius:12px;overflow:hidden;background:#f4fbff;display:flex;align-items:center;justify-content:center;max-height:80vh;position:relative}
+    .mem-player video{width:100%;height:100%;object-fit:contain;display:block;background:black;border-radius:8px}
+
+    /* love note single (image above, msg below) */
+    .love-single{display:flex;flex-direction:column;gap:12px;align-items:center}
+    .love-img{width:100%;max-width:900px;border-radius:12px;overflow:hidden;box-shadow:0 12px 30px rgba(6,22,50,0.04)}
+    .love-img img{width:100%;height:100%;object-fit:contain;display:block}
+    .love-msg{max-width:900px;background:linear-gradient(180deg,#fff,#fcfcff);padding:16px;border-radius:12px;color:var(--muted);box-shadow:0 12px 30px rgba(6,22,50,0.04);white-space:pre-wrap}
+
+    /* quiz */
+    .quiz-card{width:100%;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:12px;align-items:stretch}
+    .question{font-weight:700;font-size:18px}
+    .opts{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px}
+    .opt-btn{padding:14px;border-radius:10px;border:1px solid rgba(5,25,45,0.06);background:white;cursor:pointer;text-align:left;width:100%}
+    .opt-btn.correct{border-color:rgba(80,180,100,0.9);box-shadow:0 6px 18px rgba(80,180,100,0.08)}
+    .opt-btn.wrong{border-color:rgba(180,80,80,0.9);box-shadow:0 6px 18px rgba(180,80,80,0.06)}
+    .review-correct{background:linear-gradient(90deg, rgba(76,175,80,0.08), transparent);border:2px solid var(--green)}
+    .review-wrong{background:linear-gradient(90deg, rgba(224,62,62,0.06), transparent);border:2px solid var(--red)}
+
+    .center{text-align:center}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    @media(max-width:720px){ .photo-frame{max-width:420px} .friend-row{flex-direction:row} .mem-wrap{flex-direction:column} .mem-arrow{width:36px;height:36px} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="root">
+
+      <!-- LOGIN -->
+      <div id="view-login" class="view">
+        <div class="login-center">
+          <div class="login-title">The day our story began</div>
+          <div class="login-sub">Choose the date</div>
+
+          <div class="date-wrap">
+            <input id="date" type="date" aria-label="The day our story began" />
+          </div>
+
+          <div class="actions">
+            <button id="btn-submit" class="btn">Continue</button>
+          </div>
+
+          <div id="err" class="error" role="alert" aria-live="assertive"></div>
+        </div>
+      </div>
+
+      <!-- POSTER (clean: only picture + Open button) -->
+      <div id="view-poster" class="view" style="display:none">
+        <div class="poster-wrap center">
+          <!-- Use bday.jpg by default (for GitHub hosting). If that fails, fallback to the dev asset path. -->
+          <div id="photo" class="photo-frame">
+            <img id="photo-img"
+                 src="bday.jpg"
+                 alt="Poster"
+                 onerror="this.onerror=null;this.src='/mnt/data/d39d7f67-2588-4fc8-a96c-ef236f797ee3.jpg'">
+          </div>
+
+          <div style="height:12px"></div>
+          <div class="actions">
+            <button id="btn-open" class="btn">Open</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENU -->
+      <div id="view-menu" class="view" style="display:none">
+        <div class="menu">
+          <div class="card-opt" data-to="memory">
+            <h4>Memory</h4>
+            <p>Video</p>
+          </div>
+          <div class="card-opt" data-to="love">
+            <h4>Love Note</h4>
+            <p>Single message</p>
+          </div>
+          <div class="card-opt" data-to="friends">
+            <h4>Messages from Friends</h4>
+            <p>Photos + messages</p>
+          </div>
+          <div class="card-opt" data-to="quiz">
+            <h4>Quiz</h4>
+            <p>Play for fun</p>
+          </div>
+        </div>
+
+        <div style="text-align:center;margin-top:18px">
+          <button class="btn" id="btn-wish">Now is the time</button>
+        </div>
+      </div>
+
+      <!-- WISHING VIDEO PAGE (plays wish.mp4) -->
+      <div id="view-wish" class="view" style="display:none">
+        <div class="section center">
+          <h2 style="font-family:'Playfair Display',serif;margin-bottom:12px">A Special Wish</h2>
+          <div id="wish-video" style="width:100%;max-width:840px;height:420px;border-radius:18px;background:#f4fbff;background-size:cover;background-position:center;margin:0 auto 18px auto;overflow:hidden;display:flex;align-items:center;justify-content:center">
+            <!-- video injected by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- FRIENDS -->
+      <div id="view-friends" class="view" style="display:none">
+        <div class="section">
+          <div class="friends-list">
+            <div class="friend-row" id="fr1">
+              <div class="friend-avatar" id="fr1img"></div>
+              <div class="friend-body"><div class="friend-name">Ronit</div><div id="fr1msg" class="friend-msg">Happy birthday bhaijan 💝💝</div></div>
+            </div>
+            <div class="friend-row" id="fr2">
+              <div class="friend-avatar" id="fr2img"></div>
+              <div class="friend-body"><div class="friend-name">Riddhi</div><div id="fr2msg" class="friend-msg">Happy birthdayyy uncle🥸 (chi chii eww) Stay happy with my gullu pullu😻. May God give you some brain🫩 and you better be nice to my girlfriend otherwise I will👊🏻. Once again happy birthday🥸🥳</div></div>
+            </div>
+            <div class="friend-row" id="fr3">
+              <div class="friend-avatar" id="fr3img"></div>
+              <div class="friend-body"><div class="friend-name">Chhotu</div><div id="fr3msg" class="friend-msg">Happy birthday nigga 😘😻😘💕💗😛. Man these years go by fast (20 saal ka hogaya bhadwa ab to spelling mistake karna chodde lala😹). Mast enjoy maarenge zindagi bhar given that mai tapak na jaun😋😋. Baaki to kya ye lambe khat likhne ka mujhe experience to hai ni bas aapki madam ne bola tha to kardiya baaki I love you yaar(dil se)🫶. #Bros before hoes,#Stay toxic.</div></div>
+            </div>
+            <div class="friend-row" id="fr4">
+              <div class="friend-avatar" id="fr4img"></div>
+              <div class="friend-body"><div class="friend-name">Tanuj</div><div id="fr4msg" class="friend-msg">Dost tu hai toh har lamha khoobsurat janmdin ho tera hamesha mubarak.\n\n-Tnj!</div></div>
+            </div>
+            <div class="friend-row" id="fr5">
+              <div class="friend-avatar" id="fr5img"></div>
+              <div class="friend-body"><div class="friend-name">Nidhi</div><div id="fr5msg" class="friend-msg">Bhagwanji tereko sab badiya badiya de, ik we haven’t talked in a while, but you’ll always be one of the first friends I made in clg, and I’m starting to think ki teremein Umar ke saath saath akal ki bhi badhotri ho rhi, toh badiya hai ji:)) take caree, enjoyyy✨✨</div></div>
+            </div>
+          </div>
+          <div style="height:12px"></div>
+          <div class="back-btn"><button class="btn" data-back>Back</button></div>
+        </div>
+      </div>
+
+      <!-- FRIENDS MODAL -->
+      <div id="friends-modal" style="display:none;position:fixed;inset:0;background:rgba(4,10,20,0.6);align-items:center;justify-content:center;padding:24px;z-index:1200">
+        <div style="width:100%;max-width:760px;background:linear-gradient(180deg,#fff,#fbfdff);border-radius:14px;padding:18px;box-shadow:0 40px 80px rgba(6,22,50,0.3);position:relative">
+          <button id="friends-modal-close" style="position:absolute;right:12px;top:12px;border:none;background:transparent;font-size:18px;cursor:pointer">✕</button>
+          <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
+            <div id="friends-modal-img" style="width:260px;height:260px;border-radius:12px;background:#f4fbff;background-size:cover;background-position:center;flex:0 0 260px"></div>
+            <div style="flex:1;min-width:200px">
+              <h3 id="friends-modal-title" style="margin-top:0;font-family:'Playfair Display',serif"></h3>
+              <p id="friends-modal-text" style="color:var(--muted);font-size:15px;white-space:pre-wrap"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMORY (carousel with 2 videos: memory.mp4 & him.mp4) -->
+      <div id="view-memory" class="view" style="display:none">
+        <div class="section center">
+          <h3 style="font-family:'Playfair Display',serif;margin-bottom:12px">Memory Videos</h3>
+          <div class="mem-wrap" id="mem-wrap">
+            <div class="mem-arrow" id="mem-prev" title="Previous">&#9664;</div>
+            <div class="mem-player" id="mem-player">
+              <!-- video element injected by JS -->
+            </div>
+            <div class="mem-arrow" id="mem-next" title="Next">&#9654;</div>
+          </div>
+          <div style="height:12px"></div>
+          <div class="back-btn"><button class="btn" data-back>Back</button></div>
+        </div>
+      </div>
+
+      <!-- LOVE (image + single msg) -->
+      <div id="view-love" class="view" style="display:none">
+        <div class="section center">
+          <h3 style="font-family:'Playfair Display',serif;margin-bottom:12px">A Note</h3>
+          <div class="love-single" style="width:100%">
+            <div class="love-img" id="love-img-wrap">
+              <img src="love.jpg" alt="Love image" onerror="this.onerror=null;this.src='/mnt/data/25bcb2a4-2fec-44fd-9b6d-b08004707ede.jpg'">
+            </div>
+            <div class="love-msg" id="love-text">
+              Happyyyy Birthdayyy Abbhinavvvvv!!!!🥹😍💗AAAAAAA Finallyyy aagyaaa birthdayy kitne tym se excitement hori thi mujheeee...🥸🥸 Khush reh tu humesha and mera joru ka gulam ban kar reh😝Kutta kitna pareshan karta hai na mujhe sharam aati hai!?? huh... chodho aaj birthday hai toh jyada taunt nahi maarti hehehe...kitni understanding hu na mai and kitna lucky hai tu tujhe mere jaisi bandi mili😎 (still ungrateful) AAAAAA last teenage year bhi gya bdaa hogya ab toh toh *oldie😝🙈.Maze kar kaddu but ab responsible and serious bhi hoja career and mere liyee🤓Baaki i wanna say thank you meri life mein aane k liye and mujhe itna irritate krne k liyee ..2 saal se irritate krra hai mujhe and aage bhi krta reh but pyar usse bhi jyada kar( ab toh krta hi nahi hai) And ...ladai toh hum krte hi rehte hai hum but i want you to know that i really care about you like..a lot. and i genuinely want you in my life aage bhi ...I LOVE YOU  ❤️
+            </div>
+          </div>
+          <div style="height:12px"></div>
+          <div class="back-btn"><button class="btn" data-back>Back</button></div>
+        </div>
+      </div>
+
+      <!-- QUIZ (5 questions flow, prompts for name) -->
+      <div id="view-quiz" class="view" style="display:none">
+        <div class="section center">
+          <div class="quiz-card">
+            <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+              <div id="quiz-intro" style="width:100%;max-width:600px;text-align:center">
+                <p style="margin:0 0 8px 0;color:var(--muted)">Enter your name to start the quiz (results shown immediately after submit).</p>
+                <input id="quiz-name" placeholder="Your name" style="padding:10px;border-radius:10px;border:1px solid rgba(5,25,45,0.06);width:60%;min-width:200px" />
+                <div style="height:8px"></div>
+                <button id="quiz-start" class="btn">Start Quiz</button>
+              </div>
+
+              <div id="quiz-area" style="display:none;width:100%">
+                <div class="question" id="quiz-q">Question placeholder</div>
+                <div class="opts" id="quiz-opts"></div>
+                <div id="quiz-feedback" class="muted" style="min-height:22px;margin-top:8px"></div>
+
+                <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
+                  <button class="btn" id="quiz-prev" style="display:none">Prev</button>
+                  <button class="btn" id="quiz-next" style="display:none">Next</button>
+                  <button class="btn" id="quiz-submit" style="display:none;background:#4b8cff">Submit</button>
+                </div>
+
+                <div id="quiz-result" style="margin-top:12px;display:none;text-align:center"></div>
+
+                <!-- Review area (after submit) -->
+                <div id="quiz-review" style="margin-top:12px;display:none;width:100%;max-width:700px">
+                  <div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px">
+                    <button id="review-prev" class="btn">Prev</button>
+                    <button id="review-next" class="btn">Next</button>
+                    <button id="review-exit" class="btn" style="background:#cfcfcf;color:#052033">Exit Review</button>
+                  </div>
+                  <div id="review-slot" style="background:linear-gradient(180deg,#fff,#fcfcff);padding:14px;border-radius:10px;box-shadow:0 8px 20px rgba(6,22,50,0.04)"></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="height:8px"></div>
+            <div style="text-align:center"><button class="btn" id="quiz-back" data-back>Back</button></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      // correct unlock date = 26 Sept 2023
+      const correct = '2023-09-26';
+      const qs = s => document.querySelector(s);
+
+      // views map
+      const views = {
+        login: qs('#view-login'),
+        poster: qs('#view-poster'),
+        menu: qs('#view-menu'),
+        friends: qs('#view-friends'),
+        memory: qs('#view-memory'),
+        love: qs('#view-love'),
+        quiz: qs('#view-quiz'),
+        wish: qs('#view-wish')
+      };
+
+      function show(v){
+        Object.values(views).forEach(el=>{ if(el) el.style.display = 'none'; });
+        if(views[v]) views[v].style.display = 'block';
+        window.scrollTo({top:0,behavior:'smooth'});
+      }
+
+      // start at login
+      show('login');
+
+      // login handler
+      qs('#btn-submit').addEventListener('click', ()=>{
+        const val = qs('#date').value;
+        const err = qs('#err'); err.classList.remove('show'); err.textContent='';
+        if(!val){ err.textContent='Choose the date our story began.'; err.classList.add('show'); return; }
+        if(val !== correct){ err.textContent='Access denied — wrong date.'; err.classList.add('show'); return; }
+        // success: show poster
+        show('poster');
+        const p = qs('#photo'); p.classList.remove('pop'); setTimeout(()=>p.classList.add('pop'),60); setTimeout(()=>p.classList.remove('pop'),720);
+      });
+
+      // poster -> menu
+      qs('#btn-open').addEventListener('click', ()=> show('menu'));
+
+      // menu options wiring
+      function qsa(sel){ return Array.from(document.querySelectorAll(sel)); }
+      qsa('.card-opt').forEach(c=> c.addEventListener('click', e=>{
+        const to = e.currentTarget.getAttribute('data-to');
+        if(to === 'memory'){ initMemoryCarousel(); }
+        if(to === 'love'){ /* nothing extra needed */ }
+        if(to === 'friends'){ /* nothing extra needed */ }
+        if(to === 'quiz'){ initQuizFlow(); }
+        show(to);
+      }));
+
+      // wish button -> wish page (populate wish.mp4)
+      qs('#btn-wish').addEventListener('click', ()=>{
+        const wrap = qs('#wish-video');
+        wrap.innerHTML = `<video src="wish.mp4" controls playsinline style="width:100%;height:100%;object-fit:contain;border-radius:12px"></video>`;
+        show('wish');
+      });
+
+      // back buttons
+      qsa('[data-back]').forEach(b=> b.addEventListener('click', ()=> show('menu')));
+
+      /* ------------------ Memory carousel (Option B) with native controls only ------------------ */
+      // videos to include: memory.mp4 and him.mp4 (moved from love)
+      const memVideos = [
+        { id:'memory.mp4', label:'Memory 1' },
+        { id:'him.mp4', label:'Memory 2' }
+      ];
+      let memIndex = 0;
+      function initMemoryCarousel(){
+        memIndex = 0;
+        renderMem();
+        // set handlers
+        const prev = qs('#mem-prev');
+        const next = qs('#mem-next');
+        prev.onclick = ()=> { memIndex = (memIndex - 1 + memVideos.length) % memVideos.length; renderMem(); };
+        next.onclick = ()=> { memIndex = (memIndex + 1) % memVideos.length; renderMem(); };
+      }
+      function renderMem(){
+        const player = qs('#mem-player');
+        const vid = memVideos[memIndex];
+        // just inject the video element with native controls (no custom play/pause UI)
+        player.innerHTML = `
+          <video id="mem-video-el" src="${vid.id}" controls playsinline style="width:100%;height:100%;object-fit:contain;border-radius:8px"></video>
+        `;
+      }
+
+      /* ------------------ Friends setup & modal ------------------ */
+      (function friendsSetup(){
+        const mappings = {
+          fr1_img: 'ronit.jpg',
+          fr2_img: 'riddhi.jpg',
+          fr3_img: 'chhotu.jpg',
+          fr4_img: 'tnj.jpg',
+          fr5_img: 'nidhi.jpg'
+        };
+        Object.keys(mappings).forEach(k => {
+          const id = k.replace('_img','') + 'img';
+          const el = document.getElementById(id);
+          if(el) el.style.backgroundImage = `url('${mappings[k]}')`;
+        });
+
+        const modal = document.getElementById('friends-modal');
+        const mImg = document.getElementById('friends-modal-img');
+        const mTitle = document.getElementById('friends-modal-title');
+        const mText = document.getElementById('friends-modal-text');
+
+        function openFriend(idx){
+          const nameMap = {1:'Ronit',2:'Riddhi',3:'Chhotu',4:'Tanuj',5:'Nidhi'};
+          const msgMap = {
+            1: 'Happy birthday bhaijan 💝💝',
+            2: 'Happy birthdayyy uncle🥸 (chi chii eww) Stay happy with my gullu pullu😻. May God give you some brain🫩 and you better be nice to my girlfriend otherwise I will👊🏻. Once again happy birthday🥸🥳',
+            3: 'Happy birthday nigga 😘😻😘💕💗😛. Man these years go by fast (20 saal ka hogaya bhadwa ab to spelling mistake karna chodde lala😹). Mast enjoy maarenge zindagi bhar given that mai tapak na jaun😋😋. Baaki to kya ye lambe khat likhne ka mujhe experience to hai ni bas aapki madam ne bola tha to kardiya baaki I love you yaar(dil se)🫶. #Bros before hoes,#Stay toxic.',
+            4: 'Dost tu hai toh har lamha khoobsurat janmdin ho tera hamesha mubarak.\n\n-Tnj!',
+            5: 'Bhagwanji tereko sab badiya badiya de, ik we haven’t talked in a while, but you’ll always be one of the first friends I made in clg, and I’m starting to think ki teremein Umar ke saath saath akal ki bhi badhotri ho rhi, toh badiya hai ji:)) take caree, enjoyyy✨✨'
+          };
+          const imgMap = {1:'ronit.jpg',2:'riddhi.jpg',3:'chhotu.jpg',4:'tnj.jpg',5:'nidhi.jpg'};
+          mImg.style.backgroundImage = `url('${imgMap[idx]}')`;
+          mTitle.textContent = nameMap[idx];
+          mText.textContent = msgMap[idx];
+          modal.style.display = 'flex';
+          document.body.style.overflow = 'hidden';
+        }
+
+        ['1','2','3','4','5'].forEach(i => {
+          const row = document.getElementById('fr'+i);
+          if(row) row.addEventListener('click', ()=> openFriend(parseInt(i,10)));
+        });
+
+        document.getElementById('friends-modal-close').addEventListener('click', ()=>{ modal.style.display = 'none'; document.body.style.overflow = ''; });
+        modal.addEventListener('click', e=>{ if(e.target === modal){ modal.style.display='none'; document.body.style.overflow=''; } });
+      })();
+
+      /* ------------------ Love section: image already in HTML (love.jpg) ------------------ */
+      (function lovePopulate(){
+        // him.mp4 moved into memory; love section uses love.jpg already present in markup
+      })();
+
+      /* ------------------ Quiz (5 Qs) with review feature ------------------ */
+      const quizData = [
+        { q: '1. Who confessed feelings first?', options: ['You','Me','We both pretended for weeks 🥸'], correctIndex: 2 },
+        { q: '2. What’s one thing we’ve improved together?', options: ['Communication','Trust','Fighting skills 😤'], correctIndex: 2 },
+        { q: '3. When did our first kiss happen?', options: ['19 Dec 2023','20 Dec 2023','22 Dec 2023'], correctIndex: 1 },
+        { q: '4. Where did our first convo start?', options: ['WhatsApp','College 🏫','Instagram'], correctIndex: 0 },
+        { q: '5. What’s our most repeated line?', options: ['“I love you”','“Bye”','“Chup reh” 🤐'], correctIndex: 2 }
+      ];
+      let quizIndex = 0;
+      let quizAnswers = new Array(quizData.length).fill(null);
+      let quizPlayerName = '';
+      let reviewIndex = 0;
+
+      function initQuizFlow(){
+        quizIndex = 0;
+        quizAnswers = new Array(quizData.length).fill(null);
+        quizPlayerName = '';
+        qs('#quiz-intro').style.display = 'block';
+        qs('#quiz-area').style.display = 'none';
+        qs('#quiz-result').style.display = 'none';
+        qs('#quiz-review').style.display = 'none';
+        qs('#quiz-feedback').textContent = '';
+        qs('#quiz-name').value = '';
+      }
+
+      qs('#quiz-start').addEventListener('click', ()=>{
+        const name = qs('#quiz-name').value.trim();
+        if(!name){ alert('Enter your name to start.'); return; }
+        quizPlayerName = name;
+        qs('#quiz-intro').style.display = 'none';
+        qs('#quiz-area').style.display = 'block';
+        quizIndex = 0;
+        renderQuizQ();
+        updateQuizControls();
+      });
+
+      function renderQuizQ(){
+        const item = quizData[quizIndex];
+        qs('#quiz-q').textContent = item.q;
+        const opts = qs('#quiz-opts'); opts.innerHTML = '';
+        item.options.forEach((opt,i)=>{
+          const btn = document.createElement('button');
+          btn.className = 'opt-btn';
+          btn.textContent = `${String.fromCharCode(65+i)}) ${opt}`;
+          btn.dataset.index = i;
+          if(quizAnswers[quizIndex] === i) btn.style.outline = '3px solid rgba(99,155,255,0.18)';
+          btn.addEventListener('click', ()=>{
+            quizAnswers[quizIndex] = i;
+            qsa('.opt-btn').forEach(b=> b.style.outline = '');
+            btn.style.outline = '3px solid rgba(99,155,255,0.18)';
+            qs('#quiz-feedback').textContent = '';
+            updateQuizControls();
+          });
+          opts.appendChild(btn);
+        });
+        qs('#quiz-feedback').textContent = '';
+        qs('#quiz-next').style.display = quizIndex < quizData.length - 1 ? 'inline-block' : 'none';
+        qs('#quiz-prev').style.display = quizIndex > 0 ? 'inline-block' : 'none';
+        qs('#quiz-submit').style.display = quizAnswers.every(v=> v!==null) ? 'inline-block' : 'none';
+      }
+
+      qs('#quiz-next').addEventListener('click', ()=>{
+        if(quizIndex < quizData.length - 1){ quizIndex++; renderQuizQ(); }
+      });
+      qs('#quiz-prev').addEventListener('click', ()=>{
+        if(quizIndex > 0){ quizIndex--; renderQuizQ(); }
+      });
+
+      function updateQuizControls(){
+        qs('#quiz-next').style.display = quizIndex < quizData.length - 1 ? 'inline-block' : 'none';
+        qs('#quiz-prev').style.display = quizIndex > 0 ? 'inline-block' : 'none';
+        qs('#quiz-submit').style.display = quizAnswers.every(v=> v!==null) ? 'inline-block' : 'none';
+      }
+
+      qs('#quiz-submit').addEventListener('click', ()=>{
+        let score = 0;
+        quizData.forEach((q,i)=>{
+          if(quizAnswers[i] === q.correctIndex) score++;
+        });
+        qs('#quiz-result').style.display = 'block';
+        qs('#quiz-result').innerHTML = `<div style="font-weight:700;font-size:18px">Hey ${escapeHtml(quizPlayerName)} — You scored ${score} / ${quizData.length}</div>`;
+        qs('#quiz-feedback').textContent = 'Result shown above. You can review answers below.';
+        qs('#quiz-review').style.display = 'block';
+        reviewIndex = 0;
+        renderReviewSlot();
+        qs('#quiz-next').style.display = 'none';
+        qs('#quiz-prev').style.display = 'none';
+        qs('#quiz-submit').style.display = 'none';
+      });
+
+      function renderReviewSlot(){
+        const slot = qs('#review-slot');
+        const item = quizData[reviewIndex];
+        const userAns = quizAnswers[reviewIndex];
+        const correct = item.correctIndex;
+        let html = `<div style="font-weight:700;margin-bottom:8px">${item.q}</div>`;
+        html += `<div style="display:flex;flex-direction:column;gap:8px">`;
+        item.options.forEach((opt,i)=>{
+          const isUser = (i === userAns);
+          const isCorrect = (i === correct);
+          const classes = isCorrect ? 'review-correct' : (isUser && !isCorrect ? 'review-wrong' : '');
+          const mark = isCorrect ? '✓' : (isUser && !isCorrect ? '✕' : '&nbsp;');
+          html += `<div style="display:flex;gap:10px;align-items:center;padding:10px;border-radius:8px" class="${classes}"><div style="width:28px;font-weight:700">${mark}</div><div>${String.fromCharCode(65+i)}) ${opt}${isUser ? ' <small style="color:var(--muted)"> — your answer</small>' : ''}${isCorrect ? ' <small style="color:var(--muted)"> — correct</small>' : ''}</div></div>`;
+        });
+        html += `</div><div style="margin-top:10px;color:var(--muted);font-size:13px">Question ${reviewIndex+1} of ${quizData.length}</div>`;
+        slot.innerHTML = html;
+        qs('#review-prev').disabled = reviewIndex === 0;
+        qs('#review-next').disabled = reviewIndex === quizData.length - 1;
+      }
+
+      qs('#review-prev').addEventListener('click', ()=>{
+        if(reviewIndex > 0){ reviewIndex--; renderReviewSlot(); }
+      });
+      qs('#review-next').addEventListener('click', ()=>{
+        if(reviewIndex < quizData.length - 1){ reviewIndex++; renderReviewSlot(); }
+      });
+      qs('#review-exit').addEventListener('click', ()=>{
+        qs('#quiz-review').style.display = 'none';
+        qs('#quiz-result').style.display = 'none';
+      });
+
+      function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+      /* ------------------ Populate initial assets (poster fallback) ------------------ */
+      (function populateInitial(){
+        // Poster fallback handled via <img onerror>
+        // memory videos expected: memory.mp4, him.mp4
+        // wish video expected: wish.mp4
+        // love image expected: love.jpg
+      })();
+
+      // init default states
+      initQuizFlow();
+
+    })();
+  </script>
+</body>
+</html>
